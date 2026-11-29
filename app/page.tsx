@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { AdminShell } from "@/components/admin-shell";
 import { StatusBadge } from "@/components/status-badge";
-import { formatDate, type Article } from "@/lib/articles";
+import { formatDate, type Article, type ArticleStatus } from "@/lib/articles";
 import { createSupabaseAdminClient, isSupabaseConfigured } from "@/lib/supabase";
 
 async function getDashboardData() {
@@ -22,7 +22,7 @@ async function getDashboardData() {
   // Capture the narrowed client before closing over it in the count helper.
   const db = supabase;
 
-  async function count(status?: string) {
+  async function count(status?: ArticleStatus) {
     const query = db.from("articles").select("id", { count: "exact", head: true });
     const result = status ? await query.eq("status", status) : await query;
     return result.error ? 0 : result.count ?? 0;
@@ -35,7 +35,9 @@ async function getDashboardData() {
     count("rejected"),
     db
       .from("articles")
-      .select("id,title,author,language,region,status,created_at,updated_at")
+      .select(
+        "id,title,author,profession,language,region,status,cover_image_url,cover_image_path,created_at,updated_at",
+      )
       .order("created_at", { ascending: false })
       .limit(5),
   ]);
@@ -45,7 +47,7 @@ async function getDashboardData() {
     pending,
     approved,
     rejected,
-    recent: (recentResult.data ?? []) as Article[],
+    recent: recentResult.data ?? [],
   };
 }
 
