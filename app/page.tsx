@@ -19,8 +19,11 @@ async function getDashboardData() {
     return { total: 0, pending: 0, approved: 0, rejected: 0, recent: [] as Article[] };
   }
 
+  // Capture the narrowed client before closing over it in the count helper.
+  const db = supabase;
+
   async function count(status?: string) {
-    const query = supabase.from("articles").select("id", { count: "exact", head: true });
+    const query = db.from("articles").select("id", { count: "exact", head: true });
     const result = status ? await query.eq("status", status) : await query;
     return result.error ? 0 : result.count ?? 0;
   }
@@ -30,7 +33,7 @@ async function getDashboardData() {
     count("pending"),
     count("approved"),
     count("rejected"),
-    supabase
+    db
       .from("articles")
       .select("id,title,author,language,region,status,created_at,updated_at")
       .order("created_at", { ascending: false })
